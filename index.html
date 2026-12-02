@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Are You, Really?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, tender: a small kindness passed between strangers
+   IDEA a prize wheel at a campus booth whose only prize is a handwritten note
+   PICTURE the wheel itself, large, with a paper note that lands beside it
+   COLOUR night ink ground, warm amber accent, soft teal support (matches the class video)
+   TYPE Inter for the page, Caveat for the notes
+   LAYOUT laptop: wheel left, note right; phone: title, wheel, button, note */
+:root{color-scheme:light dark;--bg:light-dark(#f6efe2,#0f1216);--ink:light-dark(#1b1a17,#f4efe6);--muted:light-dark(#5d574d,#a9a396);--amber:#f2b544;--amber2:light-dark(#e09a1c,#d99a2b);--teal:light-dark(#2f6f73,#3d8589);--teal2:light-dark(#24575a,#2c6467);--paper:light-dark(#fffdf6,#fbf6ea);--paperink:#2a251d;--line:light-dark(#e3d8c4,#262b31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.lead{margin:0;color:var(--muted);max-width:56ch}
+.stage{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:clamp(20px,3vw,36px)}
+.wheelbox{position:relative;width:100%;max-width:460px;aspect-ratio:1;margin:0 auto}
+#svg{width:100%;height:100%;display:block}
+#wheel{transform-origin:50% 50%;transition:transform 4.2s cubic-bezier(.12,.72,.08,1)}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:34px;height:44px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+.hub{position:absolute;inset:0;margin:auto;width:24%;height:24%;border-radius:50%;background:var(--bg);border:6px solid var(--amber);display:grid;place-items:center;font:700 13px/1.1 Inter,sans-serif;text-align:center;color:var(--ink)}
+.side{display:flex;flex-direction:column;gap:18px}
+button{font:600 17px/1 Inter,sans-serif;border:0;border-radius:999px;padding:16px 30px;min-height:52px;cursor:pointer;background:var(--amber);color:#1b1a17;box-shadow:0 3px 0 var(--amber2);transition:transform .12s}
+button:hover{transform:translateY(-1px)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--amber2)}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+button[disabled]{opacity:.6;cursor:default}
+.leave{display:flex;align-items:center;justify-content:center;min-height:52px;padding:14px 26px;border-radius:999px;border:2px solid var(--teal);color:var(--ink);font:600 16px/1.2 Inter,sans-serif;text-decoration:none;text-align:center}
+.leave:hover{background:color-mix(in srgb,var(--teal) 12%,transparent)}
+.leave:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.note{position:relative;background:var(--paper);color:var(--paperink);border-radius:4px;padding:28px 28px 22px;min-height:220px;box-shadow:0 1px 0 rgba(0,0,0,.06),0 14px 30px -14px rgba(0,0,0,.45);transform:rotate(-1.2deg);background-image:repeating-linear-gradient(transparent 0 33px,#e8dcc6 33px 34px);background-position:0 18px}
+.note::before{content:"";position:absolute;top:-12px;left:50%;width:96px;height:24px;transform:translateX(-50%) rotate(2deg);background:color-mix(in srgb,var(--amber) 55%,transparent)}
+.msg{font:700 clamp(28px,3.4vw,36px)/1.15 Caveat,"Segoe Print",cursive;margin:6px 0 14px;overflow-wrap:anywhere}
+.msg.long{font-size:clamp(23px,2.6vw,28px);line-height:1.2}
+.from{font:500 14px/1.4 Inter,sans-serif;color:#6b6152;margin:0}
+.idle .msg{color:#8a7f6c}
+.note.pop{animation:pop .5s ease-out}
+@keyframes pop{0%{opacity:0;transform:rotate(-1.2deg) translateY(14px) scale(.97)}100%{opacity:1;transform:rotate(-1.2deg)}}
+.count{font-size:14px;color:var(--muted);margin:0}
+.all{border-top:1px solid var(--line);margin-top:clamp(24px,4vw,44px);padding-top:18px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:10px}
+.card{background:var(--paper);color:var(--paperink);border-radius:4px;padding:14px 16px;font:700 22px/1.2 Caveat,cursive}
+footer{color:var(--muted);font-size:14px}
+footer p{margin:6px 0}
+@media(max-width:700px){.stage{grid-template-columns:minmax(0,1fr)}.wheelbox{max-width:340px}.side{align-items:stretch}button{width:100%}}
+@media(prefers-reduced-motion:reduce){#wheel{transition-duration:.6s}.note.pop{animation:none}}
+</style>
+</head>
+<body>
+<main class="band"><div class="wrap">
+  <h1>How are you, really?</h1>
+  <p class="lead">Students at Yonsei International Campus wrote these notes for anyone having a hard week. Spin the wheel and one of them is yours.</p>
+  <div class="stage">
+    <div class="wheelbox">
+      <svg id="svg" viewBox="0 0 400 400" role="img" aria-label="Message wheel"><g id="wheel"></g></svg>
+      <svg class="pointer" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 44 L2 8 Q17 -4 32 8 Z" fill="var(--teal)"/><circle cx="17" cy="13" r="5" fill="var(--bg)"/></svg>
+      <div class="hub" id="hub">spin<br>me</div>
+    </div>
+    <div class="side">
+      <button id="spin" type="button">Spin for a message</button>
+      <div class="note idle" id="note" aria-live="polite">
+        <p class="msg" id="msg">Your note will appear here.</p>
+        <p class="from" id="from">From a Yonsei student, for you</p>
+      </div>
+      <p class="count" id="count">16 notes on the wheel</p>
+      <a class="leave" href="https://forms.gle/gyh7Kpi5dB1fzLLK8" target="_blank" rel="noopener">Leave a message for someone else</a>
+      <p class="count">Anonymous. Group 8 reads every message before adding it to the wheel.</p>
+    </div>
+  </div>
+  <details class="all">
+    <summary>Read all 16 notes</summary>
+    <div class="grid" id="grid"></div>
+  </details>
+</div></main>
+<footer class="band" style="padding-top:0"><div class="wrap">
+  <p>Written anonymously by students in our class survey (Nov 2026) and shared with their permission. Made by Group 8, Modern World and Christianity, Yonsei University.</p>
+  <p>Need to talk to someone? YIC Counseling Center, Wisdom Hall A 2F, 032-749-2070 (free). In Korea, the suicide-prevention line is 109.</p>
+</div></footer>
+<script>
+{
+const M=["It’s gonna be fine","Keep moving, you’re doing great","Everything will be fine, Just trust the situation, and have a good rest🫶🏻","do your best and hope for the best","It all passes","I hope you’ll get better someday. Work on it!","화이팅","Be kind to yourself. You’re doing great, and i hope you know that you’re not alone.","Nothing is that serious. Choose peace, and yourself.","You can do it","Hey, I know this week hasn’t been easy for you. Just remember that you don’t have to figure everything out all at once. It’s okay to slow down, take a break, and give yourself some time.","Keep it moving gng","Cheer up","You are doing just fine. Everything is okay. Just rest dear.","nothing is easy","You have capacity to go through this hard time! And there are lots of people around you who cares for you sincerely."];
+const N=M.length,R=190,C=200,step=360/N;
+const g=document.getElementById('wheel'),msg=document.getElementById('msg'),from=document.getElementById('from'),note=document.getElementById('note'),btn=document.getElementById('spin'),count=document.getElementById('count');
+const cols=['var(--amber)','var(--teal)','var(--paper)','var(--teal2)'];
+const pt=(a,r)=>[C+r*Math.sin(a*Math.PI/180),C-r*Math.cos(a*Math.PI/180)];
+let s='';
+for(let i=0;i<N;i++){
+  const a0=i*step,a1=(i+1)*step,[x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R),[tx,ty]=pt(a0+step/2,R*.78);
+  const fill=cols[i%4],dark=i%4===1||i%4===3;
+  s+=`<path d="M${C} ${C} L${x0.toFixed(2)} ${y0.toFixed(2)} A${R} ${R} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="${fill}" stroke="var(--bg)" stroke-width="2"/>`;
+  s+=`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="central" transform="rotate(${(a0+step/2).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})" font-family="Caveat,cursive" font-weight="700" font-size="26" fill="${dark?'#fbf6ea':'#2a251d'}">${i+1}</text>`;
+}
+s+=`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="var(--amber)" stroke-width="6"/>`;
+for(let i=0;i<N;i++){const[x,y]=pt(i*step,R+0.5);s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="var(--bg)"/>`}
+g.innerHTML=s;
+const grid=document.getElementById('grid');
+M.forEach((m,i)=>{const d=document.createElement('div');d.className='card';d.textContent=`${i+1}. ${m}`;grid.appendChild(d)});
+let rot=0,last=-1,seen=new Set();
+btn.addEventListener('click',()=>{
+  let i;do{i=Math.floor(Math.random()*N)}while(N>1&&i===last);last=i;
+  const target=360-(i*step+step/2)+(Math.random()-.5)*step*.6;
+  const cur=((rot%360)+360)%360;
+  rot+=(5*360)+((target-cur+360)%360);
+  g.style.transform=`rotate(${rot}deg)`;
+  btn.disabled=true;note.classList.remove('pop');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(()=>{
+    msg.textContent=M[i];msg.classList.toggle('long',M[i].length>90);
+    from.textContent=`Note ${i+1} of ${N} · from a Yonsei student, for you`;
+    note.classList.remove('idle');void note.offsetWidth;note.classList.add('pop');
+    seen.add(i);count.textContent=seen.size<N?`You have read ${seen.size} of ${N} notes`:`You have read all ${N} notes`;
+    btn.textContent='Spin again';btn.disabled=false;
+  },reduce?650:4300);
+});
+}
+</script>
+</body>
+</html>
